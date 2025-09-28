@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Way Forward 3.1 Quiz App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #F5F5F5 0%, #E8E8E8 100%);
+            min-height: 100vh;
+            color: #003366;
+        }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #003366 0%, #004080 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 25px rgba(0, 51, 102, 0.3);
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: transform 0.3s ease;
+            border-left: 5px solid #FFD700;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #003366;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        .quiz-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .progress-card, .leaderboard-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #F5F5F5;
+        }
+
+        .quiz-title {
+            font-size: 1.8rem;
+            color: #003366;
+        }
+
+        .question-card {
+            background: linear-gradient(135deg, #F8F9FA 0%, #E9ECEF 100%);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border-left: 5px solid #00BFFF;
+        }
+
+        .question-number {
+            color: #00BFFF;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            color: #003366;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .option {
+            background: white;
+            border: 2px solid #E9ECEF;
+            border-radius: 10px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .option:hover {
+            border-color: #00BFFF;
+            background: rgba(0, 191, 255, 0.05);
+        }
+
+        .option.selected {
+            border-color: #FFD700;
+            background: rgba(255, 215, 0, 0.1);
+        }
+
+        .option.correct {
+            border-color: #28a745;
+            background: rgba(40, 167, 69, 0.1);
+        }
+
+        .option.incorrect {
+            border-color: #dc3545;
+            background: rgba(220, 53, 69, 0.1);
+        }
+
+        .option-letter {
+            background: #003366;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .button {
+            background: linear-gradient(135deg, #003366 0%, #004080 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 51, 102, 0.3);
+        }
+
+        .button.secondary {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            color: #003366;
+        }
+
+        .button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .feedback-section {
+            background: #F8F9FA;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border-left: 5px solid #28a745;
+            display: none;
+        }
+
+        .feedback-title {
+            color: #28a745;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            background: #E9ECEF;
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            background: linear-gradient(135deg, #00BFFF 0%, #FFD700 100%);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #FFD700;
+            color: #003366;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #E9ECEF;
+        }
+
+        .leaderboard-item:last-child {
+            border-bottom: none;
+        }
+
+        .rank {
+            background: #003366;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 2rem;
+            gap: 1rem;
+        }
+
+        .concept-snippet {
+            background: linear-gradient(135deg, #003366 0%, #004080 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+        }
+
+        .editable-name {
+            background: transparent;
+            border: 1px dashed rgba(0,0,0,0.2);
+            padding: 2px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .editable-name:hover, .editable-name:focus {
+            background: rgba(0,191,255,0.1);
+            outline: none;
+            border-style: solid;
+        }
+
+        .edit-button {
+            background: #00BFFF;
+            border: none;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            float: right;
+            margin-top: -5px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Way Forward 3.1 Quiz</h1>
+            <p>Master the strategies that drive organizational excellence</p>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="dashboard">
+            <div class="stat-card">
+                <div class="stat-value" id="totalScore">0</div>
+                <div class="stat-label">Total Points</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="completedQuiz">0</div>
+                <div class="stat-label">Questions Answered</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="accuracy">0%</div>
+                <div class="stat-label">Accuracy Rate</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="streak">1</div>
+                <div class="stat-label">Day Streak</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Quiz Section -->
+            <div class="quiz-section">
+                <!-- Concept Snippet -->
+                <div class="concept-snippet" id="conceptSnippet">
+                    <h3>Way Forward 3.1 Concept</h3>
+                    <p>Way Forward 3.1 emphasizes that the core reason for IFB's existence is 'IFB Customers'. When a customer buys an IFB product, they establish a relationship with the brand based on TRUST.</p>
+                </div>
+
+                <!-- Quiz Header -->
+                <div class="quiz-header">
+                    <div class="quiz-title" id="quizTitle">Customer First</div>
+                </div>
+
+                <!-- Question Card -->
+                <div class="question-card" id="questionCard">
+                    <div class="question-number" id="questionNumber">Question 1 of 5</div>
+                    <div class="question-text" id="questionText">
+                        According to Way Forward 3.1, what is the <strong>First Response Time</strong> target when a customer connects with IFB through any touch point?
+                    </div>
+                    <div class="options" id="optionsContainer">
+                        <div class="option" onclick="selectOption(0)">
+                            <div class="option-letter">A</div>
+                            <div>Within 2 hours</div>
+                        </div>
+                        <div class="option" onclick="selectOption(1)">
+                            <div class="option-letter">B</div>
+                            <div>Within 1 working hour</div>
+                        </div>
+                        <div class="option" onclick="selectOption(2)">
+                            <div class="option-letter">C</div>
+                            <div>Within 30 minutes</div>
+                        </div>
+                        <div class="option" onclick="selectOption(3)">
+                            <div class="option-letter">D</div>
+                            <div>Within 4 hours</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feedback Section -->
+                <div class="feedback-section" id="feedbackSection">
+                    <div class="feedback-title">Explanation & Way Forward 3.1 Connection</div>
+                    <div id="feedbackContent">
+                        <p>Way Forward 3.1 clearly states that franchisee, branch, and department must connect with customer within 1 working hour to comply with 'First Response Time' and resolve the issue within 1 day.</p>
+                        <p><strong>Way Forward 3.1 Connection:</strong> First Response Time is critical to maintaining customer TRUST and ensuring 'Customer First' principle. This directly supports the vision 'To be the customer's First Choice'.</p>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="controls">
+                    <button class="button secondary" onclick="previousQuestion()" id="prevButton" disabled>← Previous</button>
+                    <div class="badge">
+                        <span>🏆</span>
+                        <span id="currentPoints">0 points</span>
+                    </div>
+                    <button class="button" id="submitButton" onclick="submitAnswer()" disabled>Submit Answer</button>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Progress Card -->
+                <div class="progress-card">
+                    <h3>Your Progress</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 20%;"></div>
+                    </div>
+                    <p id="progressText">Question 1 of 5 (20%)</p>
+                    
+                    <h4 style="margin-top: 1.5rem; margin-bottom: 1rem;">Achievements</h4>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                        <div class="badge">🔥 First Quiz</div>
+                        <div class="badge">📈 Service Expert</div>
+                    </div>
+                </div>
+
+                <!-- Leaderboard Card -->
+                <div class="leaderboard-card">
+                    <h3>Team Leaderboard</h3>
+                    <button class="edit-button" onclick="toggleEdit()">Edit Names</button>
+                    
+                    <div class="leaderboard-item">
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <div class="rank">1</div>
+                            <div class="editable-name" id="player1" contenteditable="false" onclick="editName(this)">Sarah Chen</div>
+                        </div>
+                        <div style="font-weight: bold; color: #FFD700;">2,450 pts</div>
+                    </div>
+                    <div class="leaderboard-item">
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <div class="rank">2</div>
+                            <div class="editable-name" id="player2" contenteditable="false" onclick="editName(this)">Mike Rodriguez</div>
+                        </div>
+                        <div style="font-weight: bold; color: #00BFFF;">2,180 pts</div>
+                    </div>
+                    <div class="leaderboard-item">
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <div class="rank">3</div>
+                            <div class="editable-name" id="player3" contenteditable="false" onclick="editName(this)">You</div>
+                        </div>
+                        <div style="font-weight: bold; color: #003366;" id="userPoints">1,890 pts</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // App State
+        let currentQuestionIndex = 0;
+        let selectedOption = -1;
+        let score = 0;
+        let correctAnswers = 0;
+        let isEditMode = false;
+
+        // Way Forward 3.1 Questions Database
+        const questionBank = [
+            {
+                category: "Customer First",
+                concept: "Way Forward 3.1 emphasizes that the core reason for IFB's existence is 'IFB Customers'. When a customer buys an IFB product, they establish a relationship with the brand based on TRUST.",
+                question: "According to Way Forward 3.1, what is the <strong>First Response Time</strong> target when a customer connects with IFB through any touch point?",
+                options: ["Within 2 hours", "Within 1 working hour", "Within 30 minutes", "Within 4 hours"],
+                correct: 1,
+                explanation: "Way Forward 3.1 clearly states that franchisee, branch, and department must connect with customer within 1 working hour to comply with 'First Response Time' and resolve the issue within 1 day.",
+                connection: "First Response Time is critical to maintaining customer TRUST and ensuring 'Customer First' principle. This directly supports the vision 'To be the customer's First Choice'.",
+                points: 50
+            },
+            {
+                category: "SA Productivity",
+                concept: "Service Ambassador productivity is measured by the count of calls closed per day. Proper manpower planning ensures adequate service delivery.",
+                question: "What is the minimum number of calls a Service Ambassador must resolve per day according to Way Forward 3.1?",
+                options: ["4 calls per day", "6 calls per day", "8 calls per day", "5 calls per day"],
+                correct: 1,
+                explanation: "Way Forward 3.1 states: 'Service Ambassador must resolve a minimum 6 calls in a day' and maintains 1 SA per 500 machines ratio.",
+                connection: "SA productivity directly impacts customer satisfaction and service delivery efficiency, supporting the 'Best in Class Service' objective.",
+                points: 60
+            },
+            {
+                category: "First Time Fix (FTF)",
+                concept: "First Time Fix is when a call is closed in the first visit to customer. It's a critical metric for service excellence and customer satisfaction.",
+                question: "What are the FTF (First Time Fix) targets for City and Upcountry areas as per Way Forward 3.1?",
+                options: ["City: 85%, Upcountry: 75%", "City: 90%, Upcountry: 80%", "City: 95%, Upcountry: 85%", "City: 80%, Upcountry: 70%"],
+                correct: 1,
+                explanation: "Way Forward 3.1 specifically mentions: 'The target for FTF closure is 90% in city & 80% in upcountry areas.'",
+                connection: "FTF targets ensure quality service delivery and customer satisfaction, reducing repeat visits and improving operational efficiency.",
+                points: 70
+            },
+            {
+                category: "Customer Satisfaction Score (CSS)",
+                concept: "CSS measures customer satisfaction through feedback after service completion. It's triggered automatically and used for franchisee incentivization.",
+                question: "After resolving a call through SA App, within how much time is the CSS link triggered to the customer?",
+                options: ["1 hour", "2 hours", "30 minutes", "4 hours"],
+                correct: 1,
+                explanation: "Way Forward 3.1 states: 'CSS link will be triggered to the customer's registered mobile number within 2 hours' and is valid for 48 hours.",
+                connection: "CSS timing ensures immediate feedback capture while customer experience is fresh, enabling quick resolution of any remaining issues.",
+                points: 55
+            },
+            {
+                category: "AMC & Extended Warranty",
+                concept: "Annual Maintenance Contract can be purchased after standard warranty ends and provides comprehensive coverage with mandatory services.",
+                question: "According to Way Forward 3.1, what are the AMC hit rate targets for WTY-AMC conversions?",
+                options: ["35%", "40%", "45%", "50%"],
+                correct: 1,
+                explanation: "Way Forward 3.1 clearly defines: 'Hit Rate Logic... WTY-AMC: 40%' for conversions within 60-day window (30 days before or after due date).",
+                connection: "AMC hit rates are crucial for business continuity and customer retention, ensuring ongoing revenue and maintaining customer relationships.",
+                points: 65
+            }
+        ];
+
+        // Initialize App
+        function initializeApp() {
+            loadQuestion();
+            updateDashboard();
+        }
+
+        // Question Management
+        function loadQuestion() {
+            if (currentQuestionIndex >= questionBank.length) {
+                showResults();
+                return;
+            }
+
+            const question = questionBank[currentQuestionIndex];
+            
+            // Update concept snippet
+            document.getElementById('conceptSnippet').innerHTML = `
+                <h3>Way Forward 3.1 Concept</h3>
+                <p>${question.concept}</p>
+            `;
+            
+            // Update question content
+            document.getElementById('quizTitle').textContent = question.category;
+            document.getElementById('questionNumber').textContent = `Question ${currentQuestionIndex + 1} of ${questionBank.length}`;
+            document.getElementById('questionText').innerHTML = question.question;
+            
+            // Update options
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.onclick = () => selectOption(index);
+                optionElement.innerHTML = `
+                    <div class="option-letter">${String.fromCharCode(65 + index)}</div>
+                    <div>${option}</div>
+                `;
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // Update progress
+            const progress = ((currentQuestionIndex + 1) / questionBank.length) * 100;
+            document.getElementById('progressFill').style.width = `${progress}%`;
+            document.getElementById('progressText').textContent = 
+                `Question ${currentQuestionIndex + 1} of ${questionBank.length} (${Math.round(progress)}%)`;
+            
+            // Reset state
+            selectedOption = -1;
+            document.getElementById('feedbackSection').style.display = 'none';
+            document.getElementById('submitButton').textContent = 'Submit Answer';
+            document.getElementById('submitButton').onclick = submitAnswer;
+            document.getElementById('submitButton').disabled = true;
+            
+            // Update navigation buttons
+            document.getElementById('prevButton').disabled = currentQuestionIndex === 0;
+        }
+
+        // Option Selection
+        function selectOption(index) {
+            document.querySelectorAll('.option').forEach(opt => 
+                opt.classList.remove('selected')
+            );
+            
+            document.querySelectorAll('.option')[index].classList.add('selected');
+            selectedOption = index;
+            document.getElementById('submitButton').disabled = false;
+        }
+
+        // Answer Submission
+        function submitAnswer() {
+            if (selectedOption === -1) return;
+            
+            const question = questionBank[currentQuestionIndex];
+            const isCorrect = selectedOption === question.correct;
+            
+            // Show feedback
+            showFeedback(question, isCorrect);
+            
+            // Update score
+            if (isCorrect) {
+                score += question.points;
+                correctAnswers++;
+            }
+            
+            // Update UI
+            updateAnswerDisplay(question.correct, selectedOption);
+            document.getElementById('submitButton').textContent = 'Next Question';
+            document.getElementById('submitButton').onclick = nextQuestion;
+            
+            // Update dashboard
+            updateDashboard();
+        }
+
+        // Show Feedback
+        function showFeedback(question, isCorrect) {
+            const feedbackSection = document.getElementById('feedbackSection');
+            const statusIcon = isCorrect ? '✅' : '❌';
+            const statusText = isCorrect ? 'Correct!' : 'Incorrect';
+            
+            document.getElementById('feedbackContent').innerHTML = `
+                <p><strong>${statusIcon} ${statusText}</strong></p>
+                <p>${question.explanation}</p>
+                <p><strong>Way Forward 3.1 Connection:</strong> ${question.connection}</p>
+            `;
+            
+            feedbackSection.style.display = 'block';
+        }
+
+        // Update Answer Display
+        function updateAnswerDisplay(correctIndex, selectedIndex) {
+            const options = document.querySelectorAll('.option');
+            
+            options[correctIndex].classList.add('correct');
+            
+            if (selectedIndex !== correctIndex) {
+                options[selectedIndex].classList.add('incorrect');
+            }
+            
+            // Disable all options
+            options.forEach(option => {
+                option.onclick = null;
+                option.style.cursor = 'default';
+            });
+        }
+
+        // Navigation
+        function nextQuestion() {
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        }
+
+        // Update Dashboard
+        function updateDashboard() {
+            document.getElementById('totalScore').textContent = score;
+            document.getElementById('completedQuiz').textContent = correctAnswers;
+            document.getElementById('currentPoints').textContent = `${score} points`;
+            
+            const accuracy = currentQuestionIndex > 0 ? Math.round((correctAnswers / (currentQuestionIndex + 1)) * 100) : 0;
+            document.getElementById('accuracy').textContent = `${accuracy}%`;
+        }
+
+        // Show Results
+        function showResults() {
+            const accuracy = Math.round((correctAnswers / questionBank.length) * 100);
+            
+            document.getElementById('questionCard').innerHTML = `
+                <div style="text-align: center; padding: 2rem;">
+                    <h2 style="color: #003366; margin-bottom: 1rem;">Quiz Complete!</h2>
+                    <div style="font-size: 3rem; margin: 1rem 0;">🎉</div>
+                    <p style="font-size: 1.2rem; margin-bottom: 1rem;">
+                        You scored <strong>${score} points</strong> with <strong>${accuracy}% accuracy</strong>
+                    </p>
+                    <p style="margin-bottom: 2rem;">
+                        Answered ${correctAnswers} out of ${questionBank.length} questions correctly
+                    </p>
+                    <button class="button" onclick="restartQuiz()">Take Quiz Again</button>
+                </div>
+            `;
+            
+            document.getElementById('submitButton').style.display = 'none';
+        }
+
+        // Restart Quiz
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            selectedOption = -1;
+            score = 0;
+            correctAnswers = 0;
+            document.getElementById('submitButton').style.display = 'inline-block';
+            loadQuestion();
+            updateDashboard();
+        }
+
+        // Edit Team Names
+        function toggleEdit() {
+            isEditMode = !isEditMode;
+            const editableNames = document.querySelectorAll('.editable-name');
+            const editButton = document.querySelector('.edit-button');
+            
+            editableNames.forEach(name => {
+                name.contentEditable = isEditMode;
+                if (isEditMode) {
+                    name.style.borderStyle = 'solid';
+                    name.style.background = 'rgba(0,191,255,0.1)';
+                } else {
+                    name.style.borderStyle = 'dashed';
+                    name.style.background = 'transparent';
+                }
+            });
+            
+            editButton.textContent = isEditMode ? 'Save Names' : 'Edit Names';
+        }
+
+        function editName(element) {
+            if (isEditMode) {
+                element.focus();
+            }
+        }
+
+        // Initialize the app when page loads
+        window.addEventListener('load', initializeApp);
+    </script>
+</body>
+</html>
